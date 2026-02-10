@@ -7,6 +7,7 @@ import LoginGuard from "./routes/LoginGuard"
 import LoginLayout from "./pages/Login/LoginLayout"
 import Dashboard from "./pages/Dashboard/Dashboard"
 import Cart from "./pages/Cart/Cart"
+import History from "./pages/History/History"
 
 const router = createBrowserRouter([
   {
@@ -33,6 +34,15 @@ const router = createBrowserRouter([
       {
         path: "/cart",
         element: <Cart />,
+      },
+    ],
+  },
+  {
+    element: <AuthGuard />,
+    children: [
+      {
+        path: "/history",
+        element: <History />,
       },
     ],
   },

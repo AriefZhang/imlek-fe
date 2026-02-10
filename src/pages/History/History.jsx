@@ -1,0 +1,122 @@
+import React from "react"
+import { useNavigate } from "react-router"
+import { useTxApi } from "../../hooks/useApi/collections"
+
+export default function History() {
+  const navigate = useNavigate()
+
+  const { getTxList } = useTxApi()
+
+  const [allHistory, setAllHistory] = React.useState(null)
+
+  const getAllTx = async () => {
+    const res = await getTxList({ params: { page: 1, limit: 50 } })
+    setAllHistory(res.data)
+  }
+
+  React.useEffect(() => {
+    if (!allHistory) getAllTx()
+  }, [allHistory])
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#f5f6fa",
+        padding: 16,
+      }}
+    >
+      <div
+        style={{
+          width: 380,
+          padding: 12,
+          borderRadius: 8,
+          background: "#fff",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          onClick={() => navigate(-1)}
+          style={{ cursor: "pointer", marginBottom: 16, fontWeight: "bold" }}
+        >
+          {"< Back"}
+        </div>
+
+        <div
+          style={{
+            border: "1px solid #ddd",
+            borderRadius: 6,
+            overflowY: "auto",
+            maxHeight: 400,
+          }}
+        >
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              fontSize: 14,
+            }}
+          >
+            <thead>
+              <tr style={{ background: "#f9fafb" }}>
+                <th style={thStyle}>ID</th>
+                <th style={thStyle}>Payment</th>
+                <th style={thStyle}>Items</th>
+                <th style={{ ...thStyle, textAlign: "right" }}>Total</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {allHistory?.data.map((tx) => (
+                <tr key={tx.id} style={trStyle}>
+                  <td style={tdEllipsisStyle}>{tx.id}</td>
+                  <td style={tdStyle}>{tx.paymentMethod}</td>
+                  <td style={tdStyle}>{tx.itemTransactions.length} items</td>
+                  <td
+                    style={{ ...tdStyle, textAlign: "right", fontWeight: 600 }}
+                  >
+                    IDR {tx.totalAmount}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const thStyle = {
+  textAlign: "left",
+  padding: "10px 8px",
+  borderBottom: "1px solid #e5e7eb",
+  fontWeight: 600,
+  position: "sticky",
+  top: 0,
+  background: "#f9fafb",
+  zIndex: 1,
+}
+
+const tdStyle = {
+  padding: "8px",
+  borderBottom: "1px solid #eee",
+  verticalAlign: "middle",
+}
+
+const tdEllipsisStyle = {
+  ...tdStyle,
+  maxWidth: 120,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+}
+
+const trStyle = {
+  cursor: "pointer",
+}

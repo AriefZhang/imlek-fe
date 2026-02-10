@@ -139,6 +139,7 @@ export default function Dashboard() {
   }
 
   const goToCart = () => navigate("/cart")
+  const gotoHistory = () => navigate("/history")
 
   React.useEffect(() => {
     handleGetStandItems()
@@ -185,7 +186,7 @@ export default function Dashboard() {
               color: "white",
               width: "fit-content",
             }}
-            onClick={goToCart}
+            onClick={gotoHistory}
           >
             Tx History
           </div>
