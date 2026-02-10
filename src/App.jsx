@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard/Dashboard"
 import Cart from "./pages/Cart/Cart"
 import History from "./pages/History/History"
 import HistoryDetail from "./pages/History/Detail/HistoryDetail"
+import AddItem from "./pages/AddItem/AddItem"
 
 const router = createBrowserRouter([
   {
@@ -53,6 +54,15 @@ const router = createBrowserRouter([
       {
         path: "/history/:id",
         element: <HistoryDetail />,
+      },
+    ],
+  },
+  {
+    element: <AuthGuard />,
+    children: [
+      {
+        path: "/add-item",
+        element: <AddItem />,
       },
     ],
   },

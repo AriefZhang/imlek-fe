@@ -23,6 +23,7 @@ export const UserContext = React.createContext({
   },
   actions: {
     handleLogin: () => new Promise(() => {}),
+    handleLogout: () => {},
   },
 })
 
@@ -54,20 +55,22 @@ export default function UserProvider({ children }) {
           password,
         },
       }
-      console.log("HIT")
 
       const res = await login(options)
-      console.log({ res })
       setIsLogin(true)
       localStorage.setItem(IS_LOGIN, true)
       setUserLoginData(res.data)
-
-      const userAccount = await getMyData()
-      setUserAccount(userAccount.data)
     } catch (err) {
       toastAction.showToast({ message: err.message, type: "error" })
       alert(err.message)
     }
+  }
+
+  const handleLogout = () => {
+    setIsLogin(false)
+    localStorage.removeItem(IS_LOGIN)
+    localStorage.removeItem(USER_LOGIN_DATA)
+    localStorage.removeItem(USER_ACCOUNT_DATA)
   }
 
   return (
@@ -81,6 +84,7 @@ export default function UserProvider({ children }) {
         setState: { setIsLogin, setUserLoginData, setUserAccount },
         actions: {
           handleLogin,
+          handleLogout,
         },
       }}
     >

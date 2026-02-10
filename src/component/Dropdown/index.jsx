@@ -35,5 +35,5 @@ const selectStyle = {
   outline: "none",
   background: "#fff",
   height: 32,
-  width: 80,
+  width: 90,
 }

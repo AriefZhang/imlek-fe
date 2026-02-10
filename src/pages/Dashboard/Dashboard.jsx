@@ -3,6 +3,7 @@ import React from "react"
 import { useItemApi } from "../../hooks/useApi/collections"
 import { useComponentContext } from "../../provider/ComponentContext/useComponentContext.hooks"
 import { useNavigate } from "react-router"
+import { useUserContext } from "../../provider/UserContext/useUserContext.hooks"
 
 function StandItemRowGrid({ standItem, onAddToCart }) {
   const [qty, setQty] = React.useState(1)
@@ -104,7 +105,7 @@ function StandItemTitleGrid() {
 export default function Dashboard() {
   const navigate = useNavigate()
   const { state, actions } = useComponentContext()
-
+  const { state: userState, actions: userActions } = useUserContext()
   const { getStandItems } = useItemApi()
 
   const [currentStand, setCurrentStand] = React.useState(1)
@@ -140,6 +141,9 @@ export default function Dashboard() {
 
   const goToCart = () => navigate("/cart")
   const gotoHistory = () => navigate("/history")
+  const goToAddItem = () => navigate("/add-item")
+
+  const isSuperAdmin = userState.userLoginData?.role === "SUPER_ADMIN"
 
   React.useEffect(() => {
     handleGetStandItems()
@@ -172,7 +176,7 @@ export default function Dashboard() {
             display: "flex",
             alignItems: "center",
             alignSelf: "flex-end",
-            gap: 16,
+            gap: 8,
           }}
         >
           <div
@@ -182,7 +186,42 @@ export default function Dashboard() {
               fontSize: 14,
               fontWeight: "bold",
               borderRadius: 8,
-              background: "#bf3676",
+              background: "#0f7280",
+              color: "white",
+              width: "fit-content",
+              whiteSpace: "pre-wrap",
+            }}
+            onClick={userActions.handleLogout}
+          >
+            Log out
+          </div>
+
+          {isSuperAdmin && (
+            <div
+              style={{
+                marginBottom: 16,
+                padding: "6px 12px",
+                fontSize: 14,
+                fontWeight: "bold",
+                borderRadius: 8,
+                background: "#0f7280",
+                color: "white",
+                width: "fit-content",
+              }}
+              onClick={goToAddItem}
+            >
+              Add Item
+            </div>
+          )}
+
+          <div
+            style={{
+              marginBottom: 16,
+              padding: "6px 12px",
+              fontSize: 14,
+              fontWeight: "bold",
+              borderRadius: 8,
+              background: "#3b1414",
               color: "white",
               width: "fit-content",
             }}
@@ -190,6 +229,7 @@ export default function Dashboard() {
           >
             Tx History
           </div>
+
           <div
             style={{
               marginBottom: 16,
@@ -264,7 +304,7 @@ export default function Dashboard() {
 
 const rowGridTytleStyle = {
   display: "grid",
-  gridTemplateColumns: "1fr 30px 58px auto auto",
+  gridTemplateColumns: "1fr 40px 58px auto auto",
   gap: 8,
   alignItems: "center",
   padding: "8px 0",
@@ -273,7 +313,7 @@ const rowGridTytleStyle = {
 
 const rowGridStyle = {
   display: "grid",
-  gridTemplateColumns: "1fr 30px 30px auto auto",
+  gridTemplateColumns: "1fr 40px 30px auto auto",
   gap: 8,
   alignItems: "center",
   padding: "8px 0",
