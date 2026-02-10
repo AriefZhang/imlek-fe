@@ -1,9 +1,7 @@
 import React from "react"
-import { useNavigate } from "react-router"
 
 import { useToastContext } from "../ToastContext/useToastContext.hooks"
-import { IS_LOGIN, USER_ACCOUNT_DATA, USER_LOGIN_DATA } from "../../constants"
-import useLocalStorage from "../../hooks/useLocalStorage"
+import useSessionStorage from "../../hooks/useSessionStorage"
 
 export const ComponentContext = React.createContext({
   state: {},
@@ -12,14 +10,55 @@ export const ComponentContext = React.createContext({
 })
 
 export default function ComponentProvider({ children }) {
-  const { action: toastAction } = useToastContext()
+  const [cart, setCart] = useSessionStorage("cart", [])
+
+  const addToCart = (item) => {
+    const safeQty = Math.max(1, Number(item.quantity) || 1)
+
+    setCart((prev) => {
+      const idx = prev.findIndex((i) => i.id === item.id)
+
+      if (idx !== -1) {
+        const next = [...prev]
+
+        next[idx] = {
+          ...next[idx],
+          quantity: next[idx].quantity + safeQty,
+        }
+
+        return next
+      }
+
+      return [
+        ...prev,
+        {
+          ...item,
+          quantity: safeQty,
+        },
+      ]
+    })
+  }
+
+  const updateCartItemQty = (id, quantity) => {
+    setCart((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, quantity } : item))
+    )
+  }
+
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((item) => item.id !== id))
+  }
 
   return (
     <ComponentContext.Provider
       value={{
-        state: {},
-        setState: {},
-        actions: {},
+        state: { cart },
+        setState: { setCart },
+        actions: {
+          addToCart,
+          updateCartItemQty,
+          removeFromCart,
+        },
       }}
     >
       {children}

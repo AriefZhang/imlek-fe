@@ -28,7 +28,7 @@ const getAccessToken = async () => {
       ).toString(CryptoJS.enc.Utf8)
 
       const initial = JSON.parse(decrypted)
-      return initial?.access_token
+      return initial?.accessToken
     }
   }
 
@@ -82,7 +82,6 @@ export default function useApi<T = any>() {
          * Get access token for header authorization
          */
         const token = await getAccessToken()
-
         /**
          * Make request
          */

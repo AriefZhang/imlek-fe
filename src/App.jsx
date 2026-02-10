@@ -1,19 +1,34 @@
 import "./App.css"
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 
-import { useToastContext } from "./provider/ToastContext/useToastContext.hooks"
+import AuthGuard from "./routes/AuthGuard"
+import LoginGuard from "./routes/LoginGuard"
+
+import LoginLayout from "./pages/Login/LoginLayout"
+import Dashboard from "./pages/Dashboard/Dashboard"
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: <div>Hello World</div>,
+    element: <AuthGuard />,
+    children: [
+      {
+        path: "/",
+        element: <Dashboard />,
+      },
+    ],
+  },
+  {
+    element: <LoginGuard />,
+    children: [
+      {
+        path: "/login",
+        element: <LoginLayout />,
+      },
+    ],
   },
 ])
 
 function App() {
-  const state = useToastContext()
-
-  console.log({ state })
   return <RouterProvider router={router} />
 }
 

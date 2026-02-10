@@ -24,7 +24,6 @@ export async function apiFetch<T>(
   options: ApiOptions = {}
 ): Promise<T> {
   const { method = "GET", body, token, headers = {}, ...rest } = options
-
   try {
     const isFormData =
       typeof FormData !== "undefined" && body instanceof FormData

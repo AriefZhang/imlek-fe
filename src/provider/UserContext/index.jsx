@@ -8,6 +8,7 @@ import {
   USER_LOGIN_DATA,
 } from "../../constants/userConstants"
 import useLocalStorage from "../../hooks/useLocalStorage"
+import { useAuthApi } from "../../hooks/useApi/collections"
 
 export const UserContext = React.createContext({
   state: {
@@ -20,16 +21,18 @@ export const UserContext = React.createContext({
     setUserLoginData: () => null,
     setUserAccount: () => null,
   },
-  actions: {},
+  actions: {
+    handleLogin: () => new Promise(() => {}),
+  },
 })
 
 export default function UserProvider({ children }) {
-  const { action: toastAction } = useToastContext()
+  const { actions: toastAction } = useToastContext()
 
   const [isLogin, setIsLogin] = React.useState(() => {
     if (typeof window !== "undefined") {
       const isLogin = localStorage.getItem(IS_LOGIN)
-      if (isLogin) return true
+      if (isLogin === "true") return true
     }
     return false
   })
@@ -41,6 +44,32 @@ export default function UserProvider({ children }) {
 
   const [userAccount, setUserAccount] = useLocalStorage(USER_ACCOUNT_DATA, null)
 
+  const { login, addAdmin, getMyData } = useAuthApi()
+
+  const handleLogin = async ({ email, password }) => {
+    try {
+      const options = {
+        body: {
+          email,
+          password,
+        },
+      }
+      console.log("HIT")
+
+      const res = await login(options)
+      console.log({ res })
+      setIsLogin(true)
+      localStorage.setItem(IS_LOGIN, true)
+      setUserLoginData(res.data)
+
+      const userAccount = await getMyData()
+      setUserAccount(userAccount.data)
+    } catch (err) {
+      toastAction.showToast({ message: err.message, type: "error" })
+      alert(err.message)
+    }
+  }
+
   return (
     <UserContext.Provider
       value={{
@@ -50,7 +79,9 @@ export default function UserProvider({ children }) {
           userAccount,
         },
         setState: { setIsLogin, setUserLoginData, setUserAccount },
-        actions: {},
+        actions: {
+          handleLogin,
+        },
       }}
     >
       {children}
