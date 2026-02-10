@@ -49,6 +49,10 @@ export default function ComponentProvider({ children }) {
     setCart((prev) => prev.filter((item) => item.id !== id))
   }
 
+  const clearCart = () => {
+    setCart([])
+  }
+
   return (
     <ComponentContext.Provider
       value={{
@@ -58,6 +62,7 @@ export default function ComponentProvider({ children }) {
           addToCart,
           updateCartItemQty,
           removeFromCart,
+          clearCart,
         },
       }}
     >

@@ -2,6 +2,7 @@ import React from "react"
 
 import { useItemApi } from "../../hooks/useApi/collections"
 import { useComponentContext } from "../../provider/ComponentContext/useComponentContext.hooks"
+import { useNavigate } from "react-router"
 
 function StandItemRowGrid({ standItem, onAddToCart }) {
   const [qty, setQty] = React.useState(1)
@@ -79,7 +80,29 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
   )
 }
 
+function StandItemTitleGrid() {
+  return (
+    <div style={rowGridTytleStyle}>
+      {/* name */}
+      <div style={cellNameStyle}>Name</div>
+
+      {/* price */}
+      <div style={cellStyle}>Price</div>
+
+      {/* stock */}
+      <div style={cellStyle}>Stk</div>
+
+      {/* qty */}
+      <div style={{ ...cellStyle, width: 50 }}>Q'ty</div>
+
+      {/* action */}
+      <div style={{ ...cellActionStyle, width: 50 }}>Act</div>
+    </div>
+  )
+}
+
 export default function Dashboard() {
+  const navigate = useNavigate()
   const { state, actions } = useComponentContext()
 
   const { getStandItems } = useItemApi()
@@ -115,6 +138,8 @@ export default function Dashboard() {
     setStandItems(standItems.data)
   }
 
+  const goToCart = () => navigate("/cart")
+
   React.useEffect(() => {
     handleGetStandItems()
   }, [currentStand])
@@ -143,18 +168,42 @@ export default function Dashboard() {
       >
         <div
           style={{
-            marginBottom: 16,
-            padding: "6px 12px",
-            fontSize: 14,
-            fontWeight: "bold",
-            borderRadius: 8,
-            background: "#bf3676",
-            color: "white",
-            width: "fit-content",
+            display: "flex",
+            alignItems: "center",
             alignSelf: "flex-end",
+            gap: 16,
           }}
         >
-          Cart {state.cart.length ? `(${state.cart.length})` : ""}
+          <div
+            style={{
+              marginBottom: 16,
+              padding: "6px 12px",
+              fontSize: 14,
+              fontWeight: "bold",
+              borderRadius: 8,
+              background: "#bf3676",
+              color: "white",
+              width: "fit-content",
+            }}
+            onClick={goToCart}
+          >
+            Tx History
+          </div>
+          <div
+            style={{
+              marginBottom: 16,
+              padding: "6px 12px",
+              fontSize: 14,
+              fontWeight: "bold",
+              borderRadius: 8,
+              background: "#bf3676",
+              color: "white",
+              width: "fit-content",
+            }}
+            onClick={goToCart}
+          >
+            Cart {state.cart.length ? `(${state.cart.length})` : ""}
+          </div>
         </div>
 
         <div
@@ -193,15 +242,18 @@ export default function Dashboard() {
 
         <div style={{ width: "100%", overflowX: "auto" }}>
           <div>
-            {standItems?.map((standItem) => (
-              <StandItemRowGrid
-                key={standItem.id}
-                standItem={standItem}
-                onAddToCart={(payload) => {
-                  actions.addToCart(payload)
-                }}
-              />
-            ))}
+            <StandItemTitleGrid />
+            <div style={{ overflowY: "auto", maxHeight: 400 }}>
+              {standItems?.map((standItem) => (
+                <StandItemRowGrid
+                  key={standItem.id}
+                  standItem={standItem}
+                  onAddToCart={(payload) => {
+                    actions.addToCart(payload)
+                  }}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -209,9 +261,18 @@ export default function Dashboard() {
   )
 }
 
+const rowGridTytleStyle = {
+  display: "grid",
+  gridTemplateColumns: "1fr 30px 58px auto auto",
+  gap: 8,
+  alignItems: "center",
+  padding: "8px 0",
+  borderBottom: "1px solid #eee",
+}
+
 const rowGridStyle = {
   display: "grid",
-  gridTemplateColumns: "1fr 64px 48px auto auto",
+  gridTemplateColumns: "1fr 30px 30px auto auto",
   gap: 8,
   alignItems: "center",
   padding: "8px 0",
