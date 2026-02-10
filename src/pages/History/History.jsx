@@ -14,6 +14,8 @@ export default function History() {
     setAllHistory(res.data)
   }
 
+  const goToTxDetail = (id) => navigate(`/history/${id}`)
+
   React.useEffect(() => {
     if (!allHistory) getAllTx()
   }, [allHistory])
@@ -74,7 +76,12 @@ export default function History() {
             <tbody>
               {allHistory?.data.map((tx) => (
                 <tr key={tx.id} style={trStyle}>
-                  <td style={tdEllipsisStyle}>{tx.id}</td>
+                  <td
+                    style={tdEllipsisStyle}
+                    onClick={() => goToTxDetail(tx.id)}
+                  >
+                    {tx.id}
+                  </td>
                   <td style={tdStyle}>{tx.paymentMethod}</td>
                   <td style={tdStyle}>{tx.itemTransactions.length} items</td>
                   <td
