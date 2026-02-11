@@ -1,8 +1,8 @@
 import React from "react"
 import { useNavigate } from "react-router"
 import { useTxApi } from "../../hooks/useApi/collections"
-import ProgressBar from "../../component/Loading/ProgressBar"
 import { HistoryRowSkeleton } from "../../component/Loading/Skeleton"
+import IconOpenDetail from "../../component/Icons/IconOpenDetail"
 
 export default function History() {
   const navigate = useNavigate()
@@ -109,18 +109,27 @@ export default function History() {
               )}
               {allHistory?.data.map((tx) => (
                 <tr key={tx.id} style={trStyle}>
-                  <td
-                    style={tdEllipsisStyle}
-                    onClick={() => goToTxDetail(tx.id)}
-                  >
-                    {tx.id}
-                  </td>
+                  <td style={tdEllipsisStyle}>{tx.id}</td>
                   <td style={tdStyle}>{tx.paymentMethod}</td>
                   <td style={tdStyle}>{tx.itemTransactions.length} items</td>
                   <td
-                    style={{ ...tdStyle, textAlign: "right", fontWeight: 600 }}
+                    style={{
+                      ...tdStyle,
+                      textAlign: "right",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      gap: 6,
+                      fontWeight: 600,
+                    }}
                   >
-                    IDR {tx.totalAmount}
+                    IDR {tx.totalAmount}{" "}
+                    <span
+                      onClick={() => goToTxDetail(tx.id)}
+                      style={{ paddingInline: 2 }}
+                    >
+                      <IconOpenDetail size={16} />
+                    </span>
                   </td>
                 </tr>
               ))}
