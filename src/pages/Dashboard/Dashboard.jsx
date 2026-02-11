@@ -22,18 +22,20 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
   }
 
   return (
-    <div style={rowGridStyle}>
+    <div className='pb-[2px] grid grid-cols-9 items-center border-b-1 border-gray-200'>
       {/* name */}
-      <div style={cellNameStyle}>{standItem.name}</div>
+      <div className='col-span-9 text-sm font-semibold'>{standItem.name}</div>
 
       {/* price */}
-      <div style={cellStyle}>{standItem.price}</div>
+      <div className='col-span-3 text-sm'>
+        IDR <span className='font-semibold'>{standItem.price}</span>
+      </div>
 
       {/* stock */}
-      <div style={cellStyle}>{standItem.quantity}</div>
+      <div className='col-span-2 text-sm'>stock: {standItem.quantity}</div>
 
       {/* qty */}
-      <div style={cellStyle}>
+      <div className='col-span-3'>
         <div style={qtyWrapperStyle}>
           <button
             type='button'
@@ -69,7 +71,7 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
       </div>
 
       {/* action */}
-      <div style={cellActionStyle}>
+      <div className='col-span-1 place-self-end'>
         <button
           type='button'
           onClick={onSubmit}
@@ -79,27 +81,6 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
           Add
         </button>
       </div>
-    </div>
-  )
-}
-
-function StandItemTitleGrid() {
-  return (
-    <div style={rowGridTytleStyle}>
-      {/* name */}
-      <div style={cellNameStyle}>Name</div>
-
-      {/* price */}
-      <div style={cellStyle}>Price</div>
-
-      {/* stock */}
-      <div style={cellStyle}>Stk</div>
-
-      {/* qty */}
-      <div style={{ ...cellStyle, width: 50 }}>Q'ty</div>
-
-      {/* action */}
-      <div style={{ ...cellActionStyle, width: 50 }}>Act</div>
     </div>
   )
 }
@@ -149,6 +130,7 @@ export default function Dashboard() {
   }
 
   const handleChangeStand = (id) => {
+    if (id === currentStand) return
     setStandItems([])
     setCurrentStand(id)
   }
@@ -301,12 +283,16 @@ export default function Dashboard() {
 
         <div style={{ width: "100%", overflowX: "auto" }}>
           <div>
-            <StandItemTitleGrid />
             <div style={{ overflowY: "auto", maxHeight: 400 }}>
               <div
                 style={{
                   padding: 8,
-                  display: "flex",
+                  display:
+                    reqGetItems?.loading ||
+                    reqGetItems?.error ||
+                    (standItems?.length === 0 && !reqGetItems?.loading)
+                      ? "flex"
+                      : "none",
                   justifyContent: "center",
                   alignItems: "center",
                 }}
@@ -361,7 +347,7 @@ const qtyWrapperStyle = {
 }
 
 const qtyButtonStyle = {
-  width: 24,
+  width: 18,
   height: 24,
   border: "none",
   background: "#f3f4f6",
@@ -382,7 +368,7 @@ const qtyInputStyle = {
 }
 
 const addButtonStyle = {
-  padding: "6px 10px",
+  padding: "4px 10px",
   borderRadius: 6,
   border: "1px solid #2563eb",
   background: "#2563eb",
