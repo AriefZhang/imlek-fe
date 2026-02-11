@@ -2,15 +2,40 @@
 import { useState } from "react"
 import { useUserContext } from "../../provider/UserContext/useUserContext.hooks"
 import { useNavigate } from "react-router-dom"
+import { useAuthApi } from "../../hooks/useApi/collections"
+import { IS_LOGIN } from "../../constants"
+import Spinner from "../../component/Loading/Spinner"
 
 export default function LoginForm() {
   const navigate = useNavigate()
-  const { actions } = useUserContext()
+  const { setState } = useUserContext()
+
+  const { login, requests } = useAuthApi()
+  const reqLogin = requests["login"]
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  const handleLogin = async ({ email, password }) => {
+    try {
+      const options = {
+        body: {
+          email,
+          password,
+        },
+      }
+
+      const res = await login(options)
+      if (!res.data) return
+      setState.setIsLogin(true)
+      localStorage.setItem(IS_LOGIN, true)
+      setState.setUserLoginData(res.data)
+    } catch (err) {
+      alert(err.message)
+    }
+  }
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -18,10 +43,7 @@ export default function LoginForm() {
     try {
       setLoading(true)
 
-      await actions.handleLogin({
-        email,
-        password,
-      })
+      await handleLogin({ email, password })
 
       navigate("/")
     } finally {
@@ -68,7 +90,7 @@ export default function LoginForm() {
       </div>
 
       <button type='submit' disabled={loading} style={buttonStyle}>
-        {loading ? "Logging in..." : "Login"}
+        {loading ? <Spinner size={12} label='Logging in...' /> : "Login"}
       </button>
     </form>
   )

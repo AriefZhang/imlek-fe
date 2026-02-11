@@ -4,6 +4,8 @@ import { useItemApi } from "../../hooks/useApi/collections"
 import { useComponentContext } from "../../provider/ComponentContext/useComponentContext.hooks"
 import { useNavigate } from "react-router"
 import { useUserContext } from "../../provider/UserContext/useUserContext.hooks"
+import ProgressBar from "../../component/Loading/ProgressBar"
+import { Skeleton } from "../../component/Loading/Skeleton"
 
 function StandItemRowGrid({ standItem, onAddToCart }) {
   const [qty, setQty] = React.useState(1)
@@ -106,7 +108,9 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const { state, actions } = useComponentContext()
   const { state: userState, actions: userActions } = useUserContext()
-  const { getStandItems } = useItemApi()
+  const { getStandItems, requests } = useItemApi()
+
+  const reqGetItems = requests["getStandItems"]
 
   const [currentStand, setCurrentStand] = React.useState(1)
   const [standItems, setStandItems] = React.useState([])
@@ -135,8 +139,18 @@ export default function Dashboard() {
   ]
 
   const handleGetStandItems = async () => {
-    const standItems = await getStandItems(currentStand)
-    setStandItems(standItems.data)
+    try {
+      const standItems = await getStandItems(currentStand)
+      if (!standItems?.data) return
+      setStandItems(standItems.data)
+    } catch (error) {
+      alert(error.message)
+    }
+  }
+
+  const handleChangeStand = (id) => {
+    setStandItems([])
+    setCurrentStand(id)
   }
 
   const goToCart = () => navigate("/cart")
@@ -190,6 +204,7 @@ export default function Dashboard() {
               color: "white",
               width: "fit-content",
               whiteSpace: "pre-wrap",
+              cursor: "pointer",
             }}
             onClick={userActions.handleLogout}
           >
@@ -207,6 +222,7 @@ export default function Dashboard() {
                 background: "#0f7280",
                 color: "white",
                 width: "fit-content",
+                cursor: "pointer",
               }}
               onClick={goToAddItem}
             >
@@ -224,6 +240,7 @@ export default function Dashboard() {
               background: "#3b1414",
               color: "white",
               width: "fit-content",
+              cursor: "pointer",
             }}
             onClick={gotoHistory}
           >
@@ -240,6 +257,7 @@ export default function Dashboard() {
               background: "#bf3676",
               color: "white",
               width: "fit-content",
+              cursor: "pointer",
             }}
             onClick={goToCart}
           >
@@ -273,7 +291,7 @@ export default function Dashboard() {
                   width: "100%",
                   textAlign: "center",
                 }}
-                onClick={() => setCurrentStand(stand.id)}
+                onClick={() => handleChangeStand(stand.id)}
               >
                 {stand.name}
               </div>
@@ -285,6 +303,20 @@ export default function Dashboard() {
           <div>
             <StandItemTitleGrid />
             <div style={{ overflowY: "auto", maxHeight: 400 }}>
+              <div
+                style={{
+                  padding: 8,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                {reqGetItems?.loading && <Skeleton height={36} />}
+                {reqGetItems?.error && <div>Error: {reqGetItems?.error}</div>}
+                {standItems?.length === 0 && !reqGetItems?.loading && (
+                  <div>No data</div>
+                )}
+              </div>
               {standItems?.map((standItem) => (
                 <StandItemRowGrid
                   key={standItem.id}

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router"
 
 import Dropdown from "../../component/Dropdown"
 import { useItemApi } from "../../hooks/useApi/collections"
+import Spinner from "../../component/Loading/Spinner"
 
 export default function AddItem() {
   const navigate = useNavigate()
@@ -33,28 +34,32 @@ export default function AddItem() {
     try {
       addStandItem({ body: data })
     } catch (e) {
-      console.log(e)
+      throw new Error("Something went wrong. Please try again.")
     }
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    onSubmit?.({
-      code: form.code.trim(),
-      name: form.name.trim(),
-      quantity: Number(form.quantity),
-      price: Number(form.price),
-      standId: Number(form.standId),
-    })
+    try {
+      onSubmit?.({
+        code: form.code.trim(),
+        name: form.name.trim(),
+        quantity: Number(form.quantity),
+        price: Number(form.price),
+        standId: Number(form.standId),
+      })
 
-    setForm({
-      code: "",
-      name: "",
-      quantity: 1,
-      price: 0,
-      standId: 1,
-    })
+      setForm({
+        code: "",
+        name: "",
+        quantity: 1,
+        price: 0,
+        standId: 1,
+      })
+    } catch (error) {
+      alert(error.message)
+    }
   }
 
   return (
@@ -70,6 +75,7 @@ export default function AddItem() {
     >
       <div
         style={{
+          width: 380,
           padding: 12,
           borderRadius: 8,
           background: "#fff",
@@ -152,7 +158,11 @@ export default function AddItem() {
             disabled={addItemReq?.loading}
             onClick={handleSubmit}
           >
-            {addItemReq?.loading ? "Saving..." : "Add"}
+            {addItemReq?.loading ? (
+              <Spinner size={12} label='Saving...' />
+            ) : (
+              "Add"
+            )}
           </button>
         </div>
       </div>

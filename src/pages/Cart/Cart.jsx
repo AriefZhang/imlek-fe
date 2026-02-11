@@ -172,6 +172,11 @@ export default function Cart() {
 
         <div style={{ width: "100%", overflowX: "auto" }}>
           <div>
+            {!state.cart?.length && (
+              <div style={{ padding: 12, textAlign: "center" }}>
+                Cart is empty
+              </div>
+            )}
             {state.cart?.map((item) => (
               <CartItemRowGrid
                 key={item.id}

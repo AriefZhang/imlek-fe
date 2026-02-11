@@ -1,11 +1,14 @@
 import React from "react"
 import { useNavigate } from "react-router"
 import { useTxApi } from "../../hooks/useApi/collections"
+import ProgressBar from "../../component/Loading/ProgressBar"
+import { HistoryRowSkeleton } from "../../component/Loading/Skeleton"
 
 export default function History() {
   const navigate = useNavigate()
 
-  const { getTxList } = useTxApi()
+  const { getTxList, requests } = useTxApi()
+  const getTxListReq = requests["getTxList"]
 
   const [allHistory, setAllHistory] = React.useState(null)
 
@@ -74,6 +77,36 @@ export default function History() {
             </thead>
 
             <tbody>
+              {getTxListReq?.loading && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    style={{
+                      ...tdStyle,
+                      textAlign: "center",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 8,
+                      }}
+                    >
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <HistoryRowSkeleton key={i} />
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {allHistory?.data.length === 0 && (
+                <tr>
+                  <td colSpan={4} style={{ ...tdStyle, textAlign: "center" }}>
+                    No history found
+                  </td>
+                </tr>
+              )}
               {allHistory?.data.map((tx) => (
                 <tr key={tx.id} style={trStyle}>
                   <td
