@@ -3,6 +3,7 @@ import { useNavigate } from "react-router"
 import { useTxApi } from "../../hooks/useApi/collections"
 import { HistoryRowSkeleton } from "../../component/Loading/Skeleton"
 import IconOpenDetail from "../../component/Icons/IconOpenDetail"
+import { formatRupiah } from "../../helper"
 
 export default function History() {
   const navigate = useNavigate()
@@ -123,7 +124,7 @@ export default function History() {
                       fontWeight: 600,
                     }}
                   >
-                    IDR {tx.totalAmount}{" "}
+                    {formatRupiah(tx.totalAmount)}{" "}
                     <span
                       onClick={() => goToTxDetail(tx.id)}
                       style={{ paddingInline: 2 }}

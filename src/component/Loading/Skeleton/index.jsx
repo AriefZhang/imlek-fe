@@ -1,6 +1,11 @@
 import React from "react"
 
-export function Skeleton({ width = "100%", height = 14, radius = 6 }) {
+export function Skeleton({
+  width = "100%",
+  height = 14,
+  radius = 6,
+  className,
+}) {
   return (
     <>
       <div
@@ -12,6 +17,7 @@ export function Skeleton({ width = "100%", height = 14, radius = 6 }) {
           backgroundSize: "200% 100%",
           animation: "skeleton-loading 1.4s ease infinite",
         }}
+        className={className}
       />
       <style>
         {`

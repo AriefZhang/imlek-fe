@@ -6,6 +6,7 @@ import { useNavigate } from "react-router"
 import { useUserContext } from "../../provider/UserContext/useUserContext.hooks"
 import ProgressBar from "../../component/Loading/ProgressBar"
 import { Skeleton } from "../../component/Loading/Skeleton"
+import { formatRupiah } from "../../helper"
 
 function StandItemRowGrid({ standItem, onAddToCart }) {
   const [qty, setQty] = React.useState(1)
@@ -27,12 +28,12 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
       <div className='col-span-9 text-sm font-semibold'>{standItem.name}</div>
 
       {/* price */}
-      <div className='col-span-3 text-sm'>
-        IDR <span className='font-semibold'>{standItem.price}</span>
+      <div className='col-span-3 text-sm font-semibold'>
+        {formatRupiah(standItem.price)}
       </div>
 
       {/* stock */}
-      <div className='col-span-2 text-sm'>stock: {standItem.quantity}</div>
+      <div className='col-span-2 text-sm'>stk: {standItem.quantity}</div>
 
       {/* qty */}
       <div className='col-span-3'>
