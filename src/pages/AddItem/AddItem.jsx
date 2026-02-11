@@ -30,9 +30,9 @@ export default function AddItem() {
     onChange("standId", id)
   }
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     try {
-      addStandItem({ body: data })
+      await addStandItem({ body: data })
     } catch (e) {
       throw new Error("Something went wrong. Please try again.")
     }

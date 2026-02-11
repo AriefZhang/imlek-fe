@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import { useAuthApi } from "../../hooks/useApi/collections"
 import { IS_LOGIN } from "../../constants"
 import Spinner from "../../component/Loading/Spinner"
+import useSessionStorage from "../../hooks/useSessionStorage"
 
 export default function LoginForm() {
   const navigate = useNavigate()
@@ -13,7 +14,7 @@ export default function LoginForm() {
   const { login, requests } = useAuthApi()
   const reqLogin = requests["login"]
 
-  const [email, setEmail] = useState("")
+  const [email, setEmail] = useSessionStorage("loginEmail", "")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -45,6 +46,8 @@ export default function LoginForm() {
 
       await handleLogin({ email, password })
 
+      setEmail("")
+      setPassword("")
       navigate("/")
     } finally {
       setLoading(false)

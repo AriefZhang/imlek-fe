@@ -10,17 +10,9 @@ import Cart from "./pages/Cart/Cart"
 import History from "./pages/History/History"
 import HistoryDetail from "./pages/History/Detail/HistoryDetail"
 import AddItem from "./pages/AddItem/AddItem"
+import AddMember from "./pages/AddMember/AddMember"
 
 const router = createBrowserRouter([
-  {
-    element: <AuthGuard />,
-    children: [
-      {
-        path: "/",
-        element: <Dashboard />,
-      },
-    ],
-  },
   {
     element: <LoginGuard />,
     children: [
@@ -34,35 +26,28 @@ const router = createBrowserRouter([
     element: <AuthGuard />,
     children: [
       {
+        path: "/",
+        element: <Dashboard />,
+      },
+      {
         path: "/cart",
         element: <Cart />,
       },
-    ],
-  },
-  {
-    element: <AuthGuard />,
-    children: [
       {
         path: "/history",
         element: <History />,
       },
-    ],
-  },
-  {
-    element: <AuthGuard />,
-    children: [
       {
         path: "/history/:id",
         element: <HistoryDetail />,
       },
-    ],
-  },
-  {
-    element: <AuthGuard />,
-    children: [
       {
         path: "/add-item",
         element: <AddItem />,
+      },
+      {
+        path: "/add-member",
+        element: <AddMember />,
       },
     ],
   },

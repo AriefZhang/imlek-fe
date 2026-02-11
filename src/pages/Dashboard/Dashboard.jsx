@@ -139,6 +139,7 @@ export default function Dashboard() {
   const goToCart = () => navigate("/cart")
   const gotoHistory = () => navigate("/history")
   const goToAddItem = () => navigate("/add-item")
+  const goToAddMember = () => navigate("/add-member")
 
   const isSuperAdmin = userState.userLoginData?.role === "SUPER_ADMIN"
 
@@ -247,6 +248,28 @@ export default function Dashboard() {
             Cart {state.cart.length ? `(${state.cart.length})` : ""}
           </div>
         </div>
+
+        {isSuperAdmin && (
+          <div className='w-full flex items-center gap-2'>
+            <div
+              style={{
+                marginBottom: 16,
+                padding: "6px 12px",
+                fontSize: 14,
+                fontWeight: "bold",
+                borderRadius: 8,
+                background: "#1d802e",
+                color: "white",
+                width: "fit-content",
+                cursor: "pointer",
+              }}
+              className='min-w-1/2 w-fit text-center'
+              onClick={goToAddMember}
+            >
+              Add Team Member
+            </div>
+          </div>
+        )}
 
         <div
           style={{
