@@ -1,4 +1,4 @@
-import React from "react"
+import React, { use } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useTxApi } from "../../../hooks/useApi/collections"
 import {
@@ -6,6 +6,8 @@ import {
   HistoryRowSkeleton,
 } from "../../../component/Loading/Skeleton"
 import { formatRupiah } from "../../../helper"
+import EditPenIcon from "../../../component/Icons/EditPenIcon"
+import { useUserContext } from "../../../provider/UserContext/useUserContext.hooks"
 
 function Info({ label, value, className }) {
   return (
@@ -20,15 +22,52 @@ export default function HistoryDetail() {
   const navigate = useNavigate()
   const { id } = useParams()
 
-  const { getTxById, requests } = useTxApi()
+  const { state } = useUserContext()
+
+  const { getTxById, updateTx, requests } = useTxApi()
   const reqGetTxById = requests["getTxById"]
 
   const [tx, setTx] = React.useState(null)
+  const [updateItems, setUpdateItems] = React.useState([])
+  const [isEdit, setIsEdit] = React.useState(false)
+
+  const handleToggleEdit = () => setIsEdit((prev) => !prev)
+
+  const handleSetUpdate = (itemTxs) => {
+    setUpdateItems((prev) => {
+      const foundItem = prev.find((i) => i.id === itemTxs.id)
+      if (foundItem) {
+        const data = prev.filter((i) => i.id !== itemTxs.id)
+        return [...data, itemTxs]
+      } else {
+        return [...prev, itemTxs]
+      }
+    })
+  }
+
+  const handleEdit = (e, itemTxs) => {
+    e.stopPropagation()
+    const value = e.target.value
+
+    tx.itemTransactions.map((itemTx) => {
+      if (itemTx.id === itemTxs.id) {
+        itemTx.quantity = value
+        handleSetUpdate({ id: itemTx.id, quantity: Number(value) })
+      }
+    })
+  }
 
   const getTx = async () => {
     const res = await getTxById(Number(id))
     if (!res.data) return
     setTx(res.data)
+  }
+
+  const handleSave = async () => {
+    const res = await updateTx(Number(id), { body: { updateItems } })
+    if (!res.status) return
+    handleToggleEdit()
+    await getTx()
   }
 
   React.useEffect(() => {
@@ -84,7 +123,12 @@ export default function HistoryDetail() {
                 />
                 <Info
                   label='Total:'
-                  value={`${formatRupiah(tx?.totalAmount)}`}
+                  value={`${formatRupiah(
+                    tx?.itemTransactions.reduce(
+                      (a, b) => a + (b?.totalAmountPerItem ?? 0),
+                      0
+                    )
+                  )}`}
                   className={"col-span-1 flex items-center gap-1"}
                 />
                 <Info
@@ -104,7 +148,24 @@ export default function HistoryDetail() {
 
         {/* Items */}
         <div style={cardStyle} className='mt-2'>
-          <div style={sectionTitleStyle}>Items</div>
+          <div className='flex items-center justify-between'>
+            <div style={sectionTitleStyle}>Items</div>
+            {state.userLoginData?.role === "SUPER_ADMIN" && (
+              <div className='flex items-center gap-4'>
+                {isEdit && updateItems.length > 0 && (
+                  <div
+                    className='text-xs px-4 py-1 rounded-md bg-blue-500 text-white cursor-pointer'
+                    onClick={handleSave}
+                  >
+                    Save
+                  </div>
+                )}
+                <div onClick={handleToggleEdit}>
+                  <EditPenIcon />
+                </div>
+              </div>
+            )}
+          </div>
 
           {reqGetTxById?.loading && (
             <div
@@ -122,7 +183,7 @@ export default function HistoryDetail() {
 
           {!reqGetTxById?.loading && (
             <div style={tableWrapperStyle}>
-              {tx?.itemTransactions?.map((row) => (
+              {tx?.itemTransactions?.map((row, i) => (
                 <div
                   key={row.id}
                   className='py-1 grid grid-cols-8 items-center border-b-1 border-gray-200'
@@ -136,9 +197,20 @@ export default function HistoryDetail() {
                   <div className='col-span-3 text-xs'>
                     Price: {formatRupiah(row.item.price)}
                   </div>
-                  <div className='col-span-2 text-xs'>Q'ty: {row.quantity}</div>
+                  <div className='col-span-2 text-xs flex items-center gap-1'>
+                    Q'ty:{" "}
+                    {isEdit ? (
+                      <input
+                        value={row.quantity}
+                        onChange={(e) => handleEdit(e, row)}
+                        className='border-1 border-gray-200 rounded-md px-2 py-1 w-10'
+                      />
+                    ) : (
+                      row.quantity
+                    )}
+                  </div>
                   <div className='col-span-3 text-xs font-bold'>
-                    Total: {formatRupiah(row.totalAmountPerItem)}
+                    Total: {formatRupiah(row.quantity * row.item.price)}
                   </div>
                 </div>
               ))}
