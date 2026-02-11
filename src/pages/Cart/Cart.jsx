@@ -4,6 +4,7 @@ import { useComponentContext } from "../../provider/ComponentContext/useComponen
 import { useTxApi } from "../../hooks/useApi/collections"
 import Dropdown from "../../component/Dropdown"
 import { useNavigate } from "react-router"
+import Spinner from "../../component/Loading/Spinner"
 
 function CartItemRowGrid({ item, onUpdateItem, onRemoveFromCart }) {
   const [qty, setQty] = React.useState(item.quantity)
@@ -11,25 +12,27 @@ function CartItemRowGrid({ item, onUpdateItem, onRemoveFromCart }) {
   const onRemove = () => onRemoveFromCart(item.id)
 
   const clampQty = (value) => {
-    const max = item.stock ?? item.quantity
-    const qty = Math.min(Math.max(value, 1), max)
-    onUpdateItem(item.id, qty)
-    return qty
+    onUpdateItem(item.id, value)
+    setQty(value)
+    return value
   }
 
+  React.useEffect(() => {
+    setQty(item.quantity)
+  }, [item.quantity])
+
   return (
-    <div style={rowGridStyle}>
+    <div className='pb-[2px] grid grid-cols-9 items-center border-b-1 border-gray-200'>
       {/* name */}
-      <div style={cellNameStyle}>{item.name}</div>
+      <div className='col-span-9 text-sm font-semibold'>{item.name}</div>
 
       {/* price */}
-      <div style={cellStyle}>IDR {item.price}</div>
-
-      {/* stock */}
-      <div style={cellStyle}></div>
+      <div className='col-span-4 text-sm'>
+        IDR <span className='font-semibold'>{item.price}</span>
+      </div>
 
       {/* qty */}
-      <div style={cellStyle}>
+      <div className='col-span-3 text-sm'>
         <div style={qtyWrapperStyle}>
           <button
             type='button'
@@ -70,7 +73,7 @@ function CartItemRowGrid({ item, onUpdateItem, onRemoveFromCart }) {
       </div>
 
       {/* action */}
-      <div style={cellActionStyle}>
+      <div className='col-span-2 place-self-end'>
         <button
           type='button'
           onClick={onRemove}
@@ -88,7 +91,8 @@ export default function Cart() {
   const navigate = useNavigate()
   const { state, actions } = useComponentContext()
 
-  const { addTx } = useTxApi()
+  const { addTx, requests } = useTxApi()
+  const reqAddTx = requests["addTx"]
 
   const [paymentMethod, setPaymentMethod] = React.useState("Cash")
 
@@ -96,6 +100,7 @@ export default function Cart() {
   const onRemoveFromCart = (id) => actions.removeFromCart(id)
 
   const handleTx = async () => {
+    if (!state.cart.length) return
     await addTx({ body: { items: state.cart, paymentMethod, note: " " } })
     actions.clearCart()
     navigate("/")
@@ -146,7 +151,7 @@ export default function Cart() {
               }}
               onClick={handleTx}
             >
-              Puchase
+              {reqAddTx?.loading ? <Spinner size={12} label=' ' /> : "Puchase"}
             </div>
           </div>
           <Dropdown
@@ -210,7 +215,7 @@ const qtyWrapperStyle = {
 }
 
 const qtyButtonStyle = {
-  width: 24,
+  width: 20,
   height: 24,
   border: "none",
   background: "#f3f4f6",
