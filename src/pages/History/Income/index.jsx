@@ -89,6 +89,12 @@ export default function Income() {
               </div>
             ))}
 
+            {!summary.length && !loading && (
+              <div className='grid grid-cols-4 text-sm py-2 border-b-1 border-gray-200'>
+                <div className='col-span-4 text-center'>No data</div>
+              </div>
+            )}
+
             <div className='grid grid-cols-2 text-sm py-2 font-bold'>
               <div>Grand Total:</div>
               <div>{formatRupiah(grandTotal)}</div>
