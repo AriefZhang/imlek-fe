@@ -167,10 +167,6 @@ export default function Cart() {
                 label: "QRIS",
                 value: "QRIS",
               },
-              {
-                label: "Transfer",
-                value: "Transfer",
-              },
             ]}
           />
         </div>
