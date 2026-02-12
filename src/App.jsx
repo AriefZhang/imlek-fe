@@ -12,6 +12,7 @@ import HistoryDetail from "./pages/History/Detail/HistoryDetail"
 import AddItem from "./pages/AddItem/AddItem"
 import AddMember from "./pages/AddMember/AddMember"
 import EditItem from "./pages/EditItem"
+import Summary from "./pages/History/Income"
 
 const router = createBrowserRouter([
   {
@@ -37,6 +38,10 @@ const router = createBrowserRouter([
       {
         path: "/history",
         element: <History />,
+      },
+      {
+        path: "history/summary",
+        element: <Summary />,
       },
       {
         path: "/history/:id",

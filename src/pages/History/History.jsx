@@ -19,6 +19,7 @@ export default function History() {
   }
 
   const goToTxDetail = (id) => navigate(`/history/${id}`)
+  const goToSummary = (id) => navigate(`/history/summary`)
 
   React.useEffect(() => {
     if (!allHistory) getAllTx()
@@ -46,11 +47,19 @@ export default function History() {
           flexDirection: "column",
         }}
       >
-        <div
-          onClick={() => navigate(-1)}
-          style={{ cursor: "pointer", marginBottom: 16, fontWeight: "bold" }}
-        >
-          {"< Back"}
+        <div className='flex justify-between items-baseline'>
+          <div
+            onClick={() => navigate(-1)}
+            style={{ cursor: "pointer", marginBottom: 16, fontWeight: "bold" }}
+          >
+            {"< Back"}
+          </div>
+          <div
+            className='text-sm font-semibold px-2 py-1 bg-blue-700 text-white rounded-md'
+            onClick={goToSummary}
+          >
+            Summary
+          </div>
         </div>
 
         <div

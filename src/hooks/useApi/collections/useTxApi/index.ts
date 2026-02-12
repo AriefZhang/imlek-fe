@@ -13,6 +13,8 @@ export default function useTxApi() {
       request(`transactions/all`, "GET", options, "getTxList"),
     getTxById: (id: number, options: RequestOptions) =>
       request(`transactions/${id}`, "GET", options, "getTxById"),
+    summaryIncome: (options: RequestOptions) =>
+      request(`transactions/income`, "GET", options, "summaryIncome"),
 
     // PATCH
     updateTx: (id: number, options: RequestOptions) =>
