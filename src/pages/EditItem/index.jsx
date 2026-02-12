@@ -112,7 +112,7 @@ function EditItemRow({ standItem, updateStandItem }) {
 
 export default function EditItem() {
   const navigate = useNavigate()
-  const { state: userState } = useUserContext()
+  const { state: userState, actions: userActions } = useUserContext()
   const { getStandItems, updateStandItem, requests } = useItemApi()
   const reqGetItems = requests["getStandItems"]
 
@@ -126,6 +126,10 @@ export default function EditItem() {
       if (!standItems?.data) return
       setStandItems(standItems.data)
     } catch (error) {
+      if (error?.message === "jwt expired") {
+        userActions.handleLogout()
+        return
+      }
       alert(error.message)
     }
   }
@@ -227,7 +231,6 @@ export default function EditItem() {
                 }}
               >
                 {reqGetItems?.loading && <Skeleton height={36} />}
-                {reqGetItems?.error && <div>Error: {reqGetItems?.error}</div>}
                 {standItems?.length === 0 && !reqGetItems?.loading && (
                   <div>No data</div>
                 )}

@@ -107,6 +107,10 @@ export default function Dashboard() {
       if (!standItems?.data) return
       setStandItems(standItems.data)
     } catch (error) {
+      if (error?.message === "jwt expired") {
+        userActions.handleLogout()
+        return
+      }
       alert(error.message)
     }
   }
@@ -323,7 +327,6 @@ export default function Dashboard() {
                 }}
               >
                 {reqGetItems?.loading && <Skeleton height={36} />}
-                {reqGetItems?.error && <div>Error: {reqGetItems?.error}</div>}
                 {standItems?.length === 0 && !reqGetItems?.loading && (
                   <div>No data</div>
                 )}
