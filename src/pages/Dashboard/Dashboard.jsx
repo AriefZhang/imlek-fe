@@ -4,9 +4,10 @@ import { useItemApi } from "../../hooks/useApi/collections"
 import { useComponentContext } from "../../provider/ComponentContext/useComponentContext.hooks"
 import { useNavigate } from "react-router"
 import { useUserContext } from "../../provider/UserContext/useUserContext.hooks"
-import ProgressBar from "../../component/Loading/ProgressBar"
 import { Skeleton } from "../../component/Loading/Skeleton"
 import { formatRupiah } from "../../helper"
+import useSessionStorage from "../../hooks/useSessionStorage"
+import { STANDS_LIST } from "../../constants"
 
 function StandItemRowGrid({ standItem, onAddToCart }) {
   const [qty, setQty] = React.useState(1)
@@ -94,31 +95,9 @@ export default function Dashboard() {
 
   const reqGetItems = requests["getStandItems"]
 
-  const [currentStand, setCurrentStand] = React.useState(1)
+  const [currentStand, setCurrentStand] = useSessionStorage("currentStand", 1)
   const [standItems, setStandItems] = React.useState([])
-
-  const stands = [
-    {
-      name: "Stand 1",
-      id: 1,
-    },
-    {
-      name: "Stand 2",
-      id: 2,
-    },
-    {
-      name: "Stand 3",
-      id: 3,
-    },
-    {
-      name: "Stand 4",
-      id: 4,
-    },
-    {
-      name: "Stand 5",
-      id: 5,
-    },
-  ]
+  const [searchInput, setSearchInput] = React.useState("")
 
   const handleGetStandItems = async () => {
     try {
@@ -134,12 +113,14 @@ export default function Dashboard() {
     if (id === currentStand) return
     setStandItems([])
     setCurrentStand(id)
+    setSearchInput("")
   }
 
   const goToCart = () => navigate("/cart")
   const gotoHistory = () => navigate("/history")
   const goToAddItem = () => navigate("/add-item")
   const goToAddMember = () => navigate("/add-member")
+  const goToEditItem = () => navigate("/edit-item")
 
   const isSuperAdmin = userState.userLoginData?.role === "SUPER_ADMIN"
 
@@ -268,6 +249,24 @@ export default function Dashboard() {
             >
               Add Team Member
             </div>
+
+            <div
+              style={{
+                marginBottom: 16,
+                padding: "6px 12px",
+                fontSize: 14,
+                fontWeight: "bold",
+                borderRadius: 8,
+                background: "#b86f1c",
+                color: "white",
+                width: "fit-content",
+                cursor: "pointer",
+              }}
+              className='min-w-1/2 w-fit text-center'
+              onClick={goToEditItem}
+            >
+              Edit Item
+            </div>
           </div>
         )}
 
@@ -279,7 +278,7 @@ export default function Dashboard() {
             marginBottom: 16,
           }}
         >
-          {stands.map((stand) => {
+          {STANDS_LIST.map((stand) => {
             const active = stand.id === currentStand
 
             return (

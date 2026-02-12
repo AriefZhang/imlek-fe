@@ -57,6 +57,7 @@ export default function UserProvider({ children }) {
       }
 
       const res = await login(options)
+      if (!res.data) return
       setIsLogin(true)
       localStorage.setItem(IS_LOGIN, true)
       setUserLoginData(res.data)

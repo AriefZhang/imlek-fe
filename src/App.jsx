@@ -11,6 +11,7 @@ import History from "./pages/History/History"
 import HistoryDetail from "./pages/History/Detail/HistoryDetail"
 import AddItem from "./pages/AddItem/AddItem"
 import AddMember from "./pages/AddMember/AddMember"
+import EditItem from "./pages/EditItem"
 
 const router = createBrowserRouter([
   {
@@ -48,6 +49,10 @@ const router = createBrowserRouter([
       {
         path: "/add-member",
         element: <AddMember />,
+      },
+      {
+        path: "/edit-item",
+        element: <EditItem />,
       },
     ],
   },
