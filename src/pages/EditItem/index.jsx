@@ -27,7 +27,7 @@ function EditItemRow({ standItem, updateStandItem }) {
   }
 
   return (
-    <div className='py-1 grid grid-cols-9 items-center border-b-1 border-gray-200 gap-y-1'>
+    <div className='py-1 grid grid-cols-9 items-center border-b-2 border-gray-500 gap-y-1'>
       {/* code */}
       <div className='pr-3 col-span-4 text-sm font-semibold flex items-center gap-1'>
         Code:
