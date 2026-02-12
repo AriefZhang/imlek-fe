@@ -26,7 +26,9 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
   return (
     <div className='pb-[2px] grid grid-cols-9 items-center border-b-1 border-gray-200'>
       {/* name */}
-      <div className='col-span-9 text-sm font-semibold'>{standItem.name}</div>
+      <div className='col-span-9 text-sm font-semibold'>
+        {standItem.code} - {standItem.name}
+      </div>
 
       {/* price */}
       <div className='col-span-3 text-sm font-semibold'>
