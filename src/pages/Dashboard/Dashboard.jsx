@@ -80,9 +80,11 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
           type='button'
           onClick={onSubmit}
           disabled={standItem.quantity === 0}
-          style={addButtonStyle}
+          style={
+            standItem.quantity === 0 ? addButtonDisableStyle : addButtonStyle
+          }
         >
-          Add
+          {standItem.quantity === 0 ? "Sold" : "Add"}
         </button>
       </div>
     </div>
@@ -402,6 +404,16 @@ const addButtonStyle = {
   background: "#2563eb",
   color: "#fff",
   cursor: "pointer",
+  fontSize: 13,
+}
+
+const addButtonDisableStyle = {
+  padding: "4px 10px",
+  borderRadius: 6,
+  border: "1px solid #9e4844",
+  background: "#9e4844",
+  color: "#fff",
+  cursor: "disabled",
   fontSize: 13,
 }
 

@@ -100,10 +100,12 @@ export default function Cart() {
   const onUpdateItem = (item, qty) => actions.updateCartItemQty(item, qty)
   const onRemoveFromCart = (id) => actions.removeFromCart(id)
 
+  const handleClear = () => actions.clearCart()
+
   const handleTx = async () => {
     if (!state.cart.length) return
     await addTx({ body: { items: state.cart, paymentMethod, note: " " } })
-    actions.clearCart()
+    handleClear()
     navigate("/")
   }
 
@@ -166,6 +168,24 @@ export default function Cart() {
             >
               {reqAddTx?.loading ? <Spinner size={12} label=' ' /> : "Puchase"}
             </div>
+
+            {!!state.cart?.length && (
+              <div
+                style={{
+                  marginLeft: 8,
+                  padding: "6px 12px",
+                  fontSize: 14,
+                  fontWeight: "bold",
+                  borderRadius: 8,
+                  background: "#bf3676",
+                  color: "white",
+                  width: "fit-content",
+                }}
+                onClick={handleClear}
+              >
+                Clear
+              </div>
+            )}
           </div>
           <Dropdown
             placeholder='Select'
