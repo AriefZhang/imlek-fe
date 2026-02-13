@@ -100,7 +100,7 @@ function EditItemRow({ standItem, updateStandItem }) {
         <button
           type='button'
           onClick={onSave}
-          disabled={standItem.quantity === 0 || loading}
+          disabled={loading}
           style={saveButtonStyle}
         >
           {loading ? <Spinner size={12} label='  ' /> : "Save"}
