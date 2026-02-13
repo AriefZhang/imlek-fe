@@ -84,7 +84,7 @@ function StandItemRowGrid({ standItem, onAddToCart }) {
             standItem.quantity === 0 ? addButtonDisableStyle : addButtonStyle
           }
         >
-          {standItem.quantity === 0 ? "Sold" : "Add"}
+          Add
         </button>
       </div>
     </div>
