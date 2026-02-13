@@ -5,6 +5,7 @@ import { useTxApi } from "../../hooks/useApi/collections"
 import Dropdown from "../../component/Dropdown"
 import { useNavigate } from "react-router"
 import Spinner from "../../component/Loading/Spinner"
+import { formatRupiah } from "../../helper"
 
 function CartItemRowGrid({ item, onUpdateItem, onRemoveFromCart }) {
   const [qty, setQty] = React.useState(item.quantity)
@@ -38,7 +39,7 @@ function CartItemRowGrid({ item, onUpdateItem, onRemoveFromCart }) {
             type='button'
             onClick={() => setQty((q) => clampQty(q - 1))}
             style={qtyButtonStyle}
-            disabled={qty <= 0}
+            disabled={qty <= 1}
           >
             −
           </button>
@@ -106,6 +107,10 @@ export default function Cart() {
     navigate("/")
   }
 
+  const total = React.useMemo(() => {
+    return state.cart.reduce((a, b) => a + b.price * b.quantity, 0)
+  }, [state.cart])
+
   return (
     <div
       style={{
@@ -130,11 +135,19 @@ export default function Cart() {
       >
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <div
-            style={{ display: "flex", alignItems: "center", marginBottom: 16 }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              marginBottom: 16,
+            }}
           >
             <div
               onClick={() => navigate(-1)}
-              style={{ cursor: "pointer", marginRight: 16, fontWeight: "bold" }}
+              style={{
+                cursor: "pointer",
+                marginRight: 16,
+                fontWeight: "bold",
+              }}
             >
               {"< Back"}
             </div>
@@ -171,22 +184,30 @@ export default function Cart() {
           />
         </div>
 
-        <div style={{ width: "100%", overflowX: "auto" }}>
-          <div>
-            {!state.cart?.length && (
-              <div style={{ padding: 12, textAlign: "center" }}>
-                Cart is empty
-              </div>
-            )}
-            {state.cart?.map((item) => (
-              <CartItemRowGrid
-                key={item.id}
-                item={item}
-                onUpdateItem={onUpdateItem}
-                onRemoveFromCart={onRemoveFromCart}
-              />
-            ))}
+        <div className='pr-1 overflow-y-auto max-h-[320px]'>
+          <div style={{ width: "100%", overflowX: "auto" }}>
+            <div>
+              {!state.cart?.length && (
+                <div style={{ padding: 12, textAlign: "center" }}>
+                  Cart is empty
+                </div>
+              )}
+              {state.cart?.map((item) => (
+                <CartItemRowGrid
+                  key={item.id}
+                  item={item}
+                  onUpdateItem={onUpdateItem}
+                  onRemoveFromCart={onRemoveFromCart}
+                />
+              ))}
+            </div>
           </div>
+        </div>
+
+        <div className='flex justify-between mt-2 pt-2 border-t-2 border-gray-600 text-sm font-bold'>
+          <div>Grand Total:</div>
+
+          <div>{formatRupiah(total)}</div>
         </div>
       </div>
     </div>
