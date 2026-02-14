@@ -4,6 +4,7 @@ import { useTxApi } from "../../../hooks/useApi/collections"
 import { STANDS_LIST } from "../../../constants"
 import { Skeleton } from "../../../component/Loading/Skeleton"
 import { formatRupiah } from "../../../helper"
+import { useDebounceWithSearchInput } from "../../../hooks/useDebounce"
 
 function StandItemHistoryRowGrid({ standItem }) {
   return (
@@ -39,8 +40,9 @@ export default function ItemTransaction() {
   const navigate = useNavigate()
 
   const [currentStand, setCurrentStand] = React.useState(1)
-  const [searchInput, setSearchInput] = React.useState("")
   const [standItemHistory, setStandItemHistory] = React.useState([])
+
+  const standRef = React.useRef(currentStand)
 
   const { itemTransactionSummary, requests } = useTxApi()
   const reqGetItems = requests["itemTransactionSummary"]
@@ -48,18 +50,31 @@ export default function ItemTransaction() {
   const handleChangeStand = (id) => {
     if (id === currentStand) return
     setStandItemHistory([])
-    setCurrentStand(id)
-    setSearchInput("")
+    setCurrentStand(() => id)
+    handleSearchChange({ target: { value: "" } })
   }
 
-  const getItemHistory = async () => {
-    const res = await itemTransactionSummary(currentStand, {})
-    if (!res?.data) return
-    setStandItemHistory(res.data)
-  }
+  const getItemHistory = React.useCallback(
+    async (value) => {
+      const res = await itemTransactionSummary(standRef.current, {
+        params: { name: value },
+      })
+      if (!res?.data) return
+      setStandItemHistory(res.data)
+    },
+    [itemTransactionSummary]
+  )
+
+  // SEARCH FUNCTION
+  const { value: searchInput, onChange: handleSearchChange } =
+    useDebounceWithSearchInput(getItemHistory)
 
   React.useEffect(() => {
     getItemHistory()
+  }, [])
+
+  React.useEffect(() => {
+    standRef.current = currentStand
   }, [currentStand])
 
   return (
@@ -124,6 +139,13 @@ export default function ItemTransaction() {
             )
           })}
         </div>
+
+        <input
+          placeholder='Search by name or code ...'
+          value={searchInput}
+          onChange={handleSearchChange}
+          className='mb-2 py-1 px-2 w-full max-w-70 self-end border-2 border-gray-200 rounded-md text-sm'
+        />
 
         <div style={{ width: "100%", overflowX: "auto" }}>
           <div>

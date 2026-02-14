@@ -5,6 +5,7 @@ import { STANDS_LIST } from "../../constants"
 import { useItemApi } from "../../hooks/useApi/collections"
 import { Skeleton } from "../../component/Loading/Skeleton"
 import Spinner from "../../component/Loading/Spinner"
+import { useDebounceWithSearchInput } from "../../hooks/useDebounce"
 
 function EditItemRow({ standItem, updateStandItem }) {
   const [qty, setQty] = React.useState(standItem.quantity)
@@ -118,30 +119,40 @@ export default function EditItem() {
 
   const [currentStand, setCurrentStand] = React.useState(1)
   const [standItems, setStandItems] = React.useState([])
-  const [searchInput, setSearchInput] = React.useState("")
 
-  const handleGetStandItems = async () => {
-    try {
-      const standItems = await getStandItems(currentStand)
-      if (!standItems?.data) return
-      setStandItems(standItems.data)
-    } catch (error) {
-      if (error?.message === "jwt expired") {
-        userActions.handleLogout()
-        return
+  const standRef = React.useRef(currentStand)
+
+  const handleGetStandItems = React.useCallback(
+    async (value) => {
+      try {
+        const standItems = await getStandItems(standRef.current, {
+          params: { name: value },
+        })
+        if (!standItems?.data) return
+        setStandItems(standItems.data)
+      } catch (error) {
+        if (error?.message === "jwt expired") {
+          userActions.handleLogout()
+          return
+        }
+        alert(error.message)
       }
-      alert(error.message)
-    }
-  }
+    },
+    [getStandItems]
+  )
 
   const handleChangeStand = (id) => {
     if (id === currentStand) return
     setStandItems([])
-    setCurrentStand(id)
-    setSearchInput("")
+    setCurrentStand(() => id)
+    handleSearchChange({ target: { value: "" } })
   }
 
   const isSuperAdmin = userState.userLoginData?.role === "SUPER_ADMIN"
+
+  // SEARCH FUNCTION
+  const { value: searchInput, onChange: handleSearchChange } =
+    useDebounceWithSearchInput(handleGetStandItems)
 
   React.useEffect(() => {
     if (!isSuperAdmin) navigate("/")
@@ -149,6 +160,10 @@ export default function EditItem() {
 
   React.useEffect(() => {
     handleGetStandItems()
+  }, [])
+
+  React.useEffect(() => {
+    standRef.current = currentStand
   }, [currentStand])
 
   return (
@@ -214,6 +229,13 @@ export default function EditItem() {
           })}
         </div>
 
+        <input
+          placeholder='Search by name or code ...'
+          value={searchInput}
+          onChange={handleSearchChange}
+          className='mb-2 py-1 px-2 w-full max-w-70 self-end border-2 border-gray-200 rounded-md text-sm'
+        />
+
         <div style={{ width: "100%", overflowX: "auto" }}>
           <div>
             <div style={{ overflowY: "auto", maxHeight: 400 }}>
@@ -222,7 +244,6 @@ export default function EditItem() {
                   padding: 8,
                   display:
                     reqGetItems?.loading ||
-                    reqGetItems?.error ||
                     (standItems?.length === 0 && !reqGetItems?.loading)
                       ? "flex"
                       : "none",

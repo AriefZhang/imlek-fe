@@ -19,7 +19,7 @@ export type SomeFunction = (...args: any[]) => void
  */
 export default function useDebounce<Func extends SomeFunction>(
   func: Func,
-  delay = 1500
+  delay = 1000
 ) {
   const timerRef = React.useRef<Timer>(undefined)
 
