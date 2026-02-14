@@ -15,6 +15,8 @@ export default function useTxApi() {
       request(`transactions/${id}`, "GET", options, "getTxById"),
     summaryIncome: (options: RequestOptions) =>
       request(`transactions/income`, "GET", options, "summaryIncome"),
+    voucherSummary: (options: RequestOptions) =>
+      request(`transaction-vouchers/summary`, "GET", options, "voucherSummary"),
 
     // PATCH
     updateTx: (id: number, options: RequestOptions) =>
