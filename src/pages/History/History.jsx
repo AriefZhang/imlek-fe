@@ -88,14 +88,14 @@ export default function History() {
               fontSize: 14,
             }}
           >
-            <thead>
-              <tr style={{ background: "#f9fafb" }}>
-                <th style={thStyle}>ID</th>
-                <th style={thStyle}>Payment</th>
-                <th style={thStyle}>Items</th>
-                <th style={{ ...thStyle, textAlign: "right" }}>Total</th>
-              </tr>
-            </thead>
+            <div className='w-full grid grid-cols-8 items-center gap-1 p-1 bg-gray-100 border-b border-gray-200 text-xm font-bold'>
+              <div className='col-span-1'>ID</div>
+              <div className='col-span-2'>Payment</div>
+              <div className='col-span-2 flex items-center gap-1'>Items</div>
+              <div className='col-span-3 flex items-center justify-center'>
+                Total
+              </div>
+            </div>
 
             <div>
               {getTxListReq?.loading && (
