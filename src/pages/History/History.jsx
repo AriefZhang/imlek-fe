@@ -4,6 +4,7 @@ import { useTxApi } from "../../hooks/useApi/collections"
 import { HistoryRowSkeleton } from "../../component/Loading/Skeleton"
 import IconOpenDetail from "../../component/Icons/IconOpenDetail"
 import { formatRupiah } from "../../helper"
+import { VoucherIcon } from "../../component/Icons/VoucherIcon"
 
 export default function History() {
   const navigate = useNavigate()
@@ -70,7 +71,7 @@ export default function History() {
             maxHeight: 400,
           }}
         >
-          <table
+          <div
             style={{
               width: "100%",
               borderCollapse: "collapse",
@@ -86,65 +87,55 @@ export default function History() {
               </tr>
             </thead>
 
-            <tbody>
+            <div>
               {getTxListReq?.loading && (
-                <tr>
-                  <td
-                    colSpan={4}
-                    style={{
-                      ...tdStyle,
-                      textAlign: "center",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 8,
-                      }}
-                    >
-                      {Array.from({ length: 3 }).map((_, i) => (
-                        <HistoryRowSkeleton key={i} />
-                      ))}
-                    </div>
-                  </td>
-                </tr>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                  }}
+                >
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <HistoryRowSkeleton key={i} />
+                  ))}
+                </div>
               )}
               {allHistory?.data.length === 0 && (
-                <tr>
-                  <td colSpan={4} style={{ ...tdStyle, textAlign: "center" }}>
+                <div>
+                  <div colSpan={4} style={{ textAlign: "center" }}>
                     No history found
-                  </td>
-                </tr>
+                  </div>
+                </div>
               )}
               {allHistory?.data.map((tx) => (
-                <tr key={tx.id} style={trStyle}>
-                  <td style={tdEllipsisStyle}>{tx.id}</td>
-                  <td style={tdStyle}>{tx.paymentMethod}</td>
-                  <td style={tdStyle}>{tx.itemTransactions.length} items</td>
-                  <td
-                    style={{
-                      ...tdStyle,
-                      textAlign: "right",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      gap: 6,
-                      fontWeight: 600,
-                    }}
-                  >
+                <div
+                  key={tx.id}
+                  className='w-full grid grid-cols-8 items-center gap-1 p-1'
+                >
+                  <div className='col-span-1'>{tx.id}</div>
+                  <div className='col-span-2'>{tx.paymentMethod}</div>
+                  <div className='col-span-2 flex items-center gap-1'>
+                    {tx.itemTransactions.length} items{" "}
+                    {!!tx.totalVoucherValue && (
+                      <span>
+                        <VoucherIcon size={14} color='#542c02' />
+                      </span>
+                    )}
+                  </div>
+                  <div className='col-span-3 font-bold flex items-center justify-end gap-1'>
                     {formatRupiah(tx.totalAmount)}{" "}
                     <span
                       onClick={() => goToTxDetail(tx.id)}
                       style={{ paddingInline: 2 }}
                     >
-                      <IconOpenDetail size={16} />
+                      <IconOpenDetail size={16} color='#212121' />
                     </span>
-                  </td>
-                </tr>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -146,6 +146,28 @@ export default function HistoryDetail() {
           </div>
         </div>
 
+        {/* Voucher */}
+        {!!tx?.transactionVouchers.length && (
+          <div style={cardStyle} className='mt-2'>
+            {tx.transactionVouchers.map((voucher) => (
+              <div
+                key={voucher.id}
+                className='grid grid-cols-2 items-center text-xs'
+              >
+                <div>{voucher.voucher.name}</div>
+                <div>
+                  Unused Value:{" "}
+                  <span className='font-bold'>
+                    {formatRupiah(
+                      Math.max(tx.totalVoucherValue - tx.totalItemValue, 0)
+                    )}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Items */}
         <div style={cardStyle} className='mt-2'>
           <div className='flex items-center justify-between'>

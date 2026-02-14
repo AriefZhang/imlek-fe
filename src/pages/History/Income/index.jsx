@@ -8,8 +8,10 @@ export default function Income() {
   const navigate = useNavigate()
   const [summary, setSummary] = React.useState([])
   const [loading, setLoading] = React.useState(false)
+  const [voucherLoading, setVoucherLoading] = React.useState(false)
+  const [voucherData, setVoucherData] = React.useState([])
 
-  const { summaryIncome } = useTxApi()
+  const { summaryIncome, voucherSummary } = useTxApi()
 
   const grandTotal = React.useMemo(() => {
     return summary.reduce((a, b) => a + Number(b.totalIncome), 0)
@@ -28,8 +30,22 @@ export default function Income() {
     }
   }
 
+  const getVoucherSummary = async () => {
+    setVoucherLoading(true)
+    try {
+      const res = await voucherSummary()
+      if (!res?.data) return
+      setVoucherData(res.data)
+    } catch (error) {
+      alert(error.message)
+    } finally {
+      setVoucherLoading(false)
+    }
+  }
+
   React.useEffect(() => {
     getSummary()
+    getVoucherSummary()
   }, [])
 
   return (
@@ -70,21 +86,49 @@ export default function Income() {
               maxHeight: 400,
             }}
           >
-            <div className='grid grid-cols-4 text-sm py-2 border-b-1 border-gray-200'>
-              <div>Method</div>
-              <div>Total Tx</div>
-              <div className='col-span-2'>Total Income</div>
-            </div>
-
             {summary.map((item, index) => (
               <div
                 key={item.paymentMethod + index}
-                className='grid grid-cols-4 text-sm py-2 border-b-1 border-gray-200'
+                className='grid grid-cols-8 text-sm py-2 border-b-1 border-gray-200'
               >
-                <div>{item.paymentMethod}</div>
-                <div>{item.totalTx}</div>
-                <div className='col-span-2'>
-                  {formatRupiah(item.totalIncome)}
+                <div className='col-span-4'>
+                  Methods:{" "}
+                  <span className='font-bold'>{item.paymentMethod}</span>
+                </div>
+                <div className='col-span-4'>
+                  Transactions:{" "}
+                  <span className='font-bold'>{item.totalTx}</span>
+                </div>
+                <div className='col-span-8'>
+                  {item.paymentMethod.toLowerCase() === "cash"
+                    ? "Cash"
+                    : "QRIS Payment"}
+                  :{" "}
+                  <span className='font-bold'>
+                    {formatRupiah(item.totalCash ?? 0)}
+                  </span>
+                </div>
+                <div className='col-span-8'>
+                  Income:{" "}
+                  <span className='font-bold'>
+                    {formatRupiah(item.totalIncome ?? 0)}
+                  </span>
+                </div>
+                <div className='col-span-8'>
+                  Voucher:{" "}
+                  <span className='font-bold'>
+                    {formatRupiah(item.totalVoucher ?? 0)}
+                  </span>
+                </div>
+                <div className='col-span-8'>
+                  Unused voucher value:{" "}
+                  <span className='font-bold'>
+                    {formatRupiah(
+                      Number(item.totalCash ?? 0) +
+                        Number(item.totalVoucher ?? 0) -
+                        Number(item.totalIncome ?? 0)
+                    )}
+                  </span>
                 </div>
               </div>
             ))}
@@ -92,6 +136,23 @@ export default function Income() {
             {!summary.length && !loading && (
               <div className='grid grid-cols-4 text-sm py-2 border-b-1 border-gray-200'>
                 <div className='col-span-4 text-center'>No data</div>
+              </div>
+            )}
+
+            {!voucherData.length && (
+              <div className='grid grid-cols-4 text-sm py-2 border-b-1 border-gray-200'>
+                <div className='col-span-4 text-center'>No Voucher data</div>
+              </div>
+            )}
+
+            {!!voucherData.length && (
+              <div className='text-sm py-2 border-b-1 border-gray-200'>
+                {voucherData.map((item, index) => (
+                  <div key={item.code + index} className='flex gap-1'>
+                    <div>{item.name}:</div>
+                    <div className='font-bold'>{item.totalvoucher} pcs</div>
+                  </div>
+                ))}
               </div>
             )}
 
