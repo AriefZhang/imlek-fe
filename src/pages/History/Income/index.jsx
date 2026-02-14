@@ -13,8 +13,16 @@ export default function Income() {
 
   const { summaryIncome, voucherSummary } = useTxApi()
 
+  const grandTotalCash = React.useMemo(() => {
+    return summary.reduce((a, b) => a + Number(b.totalCash), 0)
+  }, [summary])
+
   const grandTotal = React.useMemo(() => {
     return summary.reduce((a, b) => a + Number(b.totalIncome), 0)
+  }, [summary])
+
+  const grandTotalVoucher = React.useMemo(() => {
+    return summary.reduce((a, b) => a + Number(b.totalVoucher), 0)
   }, [summary])
 
   const getSummary = async () => {
@@ -153,10 +161,20 @@ export default function Income() {
                     <div className='font-bold'>{item.totalvoucher} pcs</div>
                   </div>
                 ))}
+                <div className='flex items-center gap-1'>
+                  Total voucher value:{" "}
+                  <span className='font-bold'>
+                    {formatRupiah(grandTotalVoucher)}
+                  </span>
+                </div>
               </div>
             )}
 
             <div className='grid grid-cols-2 text-sm py-2 font-bold'>
+              <div>Total Cash + QRIS:</div>
+              <div>{formatRupiah(grandTotalCash)}</div>
+            </div>
+            <div className='grid grid-cols-2 text-sm pb-2 font-bold'>
               <div>Grand Total:</div>
               <div>{formatRupiah(grandTotal)}</div>
             </div>

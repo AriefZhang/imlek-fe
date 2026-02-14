@@ -20,7 +20,8 @@ export default function History() {
   }
 
   const goToTxDetail = (id) => navigate(`/history/${id}`)
-  const goToSummary = (id) => navigate(`/history/summary`)
+  const goToSummary = () => navigate(`/history/summary`)
+  const goToItemTransaction = () => navigate(`/history/item`)
 
   React.useEffect(() => {
     if (!allHistory) getAllTx()
@@ -55,11 +56,20 @@ export default function History() {
           >
             {"< Back"}
           </div>
-          <div
-            className='text-sm font-semibold px-2 py-1 bg-blue-700 text-white rounded-md'
-            onClick={goToSummary}
-          >
-            Summary
+          <div className='flex items-center gap-2'>
+            <div
+              className='text-sm font-semibold px-2 py-1 bg-blue-700 text-white rounded-md'
+              onClick={goToItemTransaction}
+            >
+              Per Items
+            </div>
+
+            <div
+              className='text-sm font-semibold px-2 py-1 bg-blue-700 text-white rounded-md'
+              onClick={goToSummary}
+            >
+              Summary
+            </div>
           </div>
         </div>
 
